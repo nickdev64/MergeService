@@ -21,9 +21,14 @@
     <PackageReference Include="System.Drawing.Common" Version="9.0.10" />
   </ItemGroup>
 
+  <!-- Cartella delle DLL condivise dell'hub di stampa; sovrascrivibile con -p:CartellaMergeService=... -->
+  <PropertyGroup>
+    <CartellaMergeService Condition="'$(CartellaMergeService)' == ''">C:\MyPrograms\HostHouse</CartellaMergeService>
+  </PropertyGroup>
+
   <ItemGroup>
     <Reference Include="net.nick4name.MergeExtensions">
-      <HintPath>..\..\..\..\..\MyPrograms\COMMON_BETA\HostHouse\net.nick4name.MergeExtensions.dll</HintPath>
+      <HintPath>$(CartellaMergeService)\net.nick4name.MergeExtensions.dll</HintPath>
       <Private>True</Private>
     </Reference>
   </ItemGroup>
