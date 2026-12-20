@@ -39,11 +39,11 @@ namespace net.nick4name.MergeService {
 
       /// <summary>
       /// FileToMerge del file di testo template di cui eseguire il merge con i dati dell'istanza generica T.
-      /// MIME types supportati:
-      /// - text/plain
-      /// - application/vnd.openxmlformats-officedocument.wordprocessingml.document
+      /// MIME types supportati: quelli che hanno un plug-in nel file di configurazione.
+      /// - text/plain: il testo del file si passa al plug-in;
+      /// - ogni altro (docx, xlsx, ...): si passa al plug-in il percorso del file.
       /// </summary>
-      /// <exception cref="InvalidOperationException">Il MIME type del file non è supportato.</exception>
+      /// <exception cref="ConfigErrorException">Nessun plug-in configurato per il MIME type del file.</exception>
       public string FileToMerge {
          set {
             string filePath = Path.GetFullPath(value);
@@ -61,11 +61,10 @@ namespace net.nick4name.MergeService {
                      _filetext = reader.ReadToEnd();
                   }
                   break;
-               case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+               default:
+                  // docx, xlsx e ogni altro tipo con un plug-in configurato: il plug-in legge il file
                   _filePath = filePath;
                   break;
-               default:
-                  throw new InvalidOperationException("File type not supported for merge: " + _mime);
             }
          }
       }
@@ -100,7 +99,8 @@ namespace net.nick4name.MergeService {
 
                file = mergedText;
                break;
-            case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+            default:
+               // docx, xlsx e ogni altro tipo con un plug-in configurato
                if (string.IsNullOrEmpty(_filePath))
                   throw new InvalidOperationException("File template non impostato.");
 
@@ -121,8 +121,6 @@ namespace net.nick4name.MergeService {
                }
 
                break;
-            default:
-               throw new InvalidOperationException("File type not supported for merge: " + _mime);
          }
 
          return file!;
@@ -144,7 +142,8 @@ namespace net.nick4name.MergeService {
 
                file = mergedText;
                break;
-            case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+            default:
+               // docx, xlsx e ogni altro tipo con un plug-in configurato
                if (string.IsNullOrEmpty(_filePath))
                   throw new InvalidOperationException("File template non impostato.");
 
@@ -154,8 +153,6 @@ namespace net.nick4name.MergeService {
                mergeDocx.FileMerged = _fileMerged!;
                mergeDocx.ExecuteMerge(SrcContext!.GetInstance());
                break;
-            default:
-               throw new InvalidOperationException("File type not supported for merge: " + _mime);
          }
 
          return file!;
